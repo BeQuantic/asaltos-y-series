@@ -99,7 +99,7 @@ const V = {
   ejercicio() {
     if (!exDraft) { go('ejercicios'); return ''; }
     const e = exDraft, lv = (o, k, l, g) => `<div class="lv"><span>${l}</span>${seg('lv', [[0, '0'], [1, '1'], [2, '2'], [3, '3']], o[k] || 0, `data-g="${g}" data-k="${k}"`)}</div>`;
-    return `<div class="in top"><h1>${e.id ? 'Editar ejercicio' : 'Crear ejercicio'}</h1><div class="sec"><label class="f">Nombre<input id="ename" maxlength="60" value="${esc(e.name)}"></label>
+    return `<div class="in top"><h1>${e.id ? 'Editar ejercicio' : 'Crear ejercicio'}</h1><div class="sec">${HOW[e.id] ? `<div class="demo">${Figure.html(HOW[e.id][1], esc(e.name))}<p>${HOW[e.id][0]}</p></div>` : ''}<label class="f">Nombre<input id="ename" maxlength="60" value="${esc(e.name)}"></label>
     ${seg('etype', Object.entries(TYPES), e.type)}${seg('emode', [['tiempo', 'Por tiempo'], ['series', 'Por repeticiones']], e.mode)}
     <label class="f"><span>Intensidad: <span id="metv">${metText(e.met)}</span></span><input type="range" id="emet" min="2" max="14" step="0.5" value="${e.met}"></label>
     <h2>Músculos</h2><p class="dim">0 nada, 1 algo, 2 bastante, 3 mucho.</p>${Object.entries(MUSCLES).map(([k, l]) => lv(e.muscles, k, l, 'muscles')).join('')}
@@ -215,13 +215,13 @@ const nextWork = () => { const s = P.steps.slice(P.i + 1).find(x => x.k === 'wor
 function drawPlay() {
   const box = $('#play'); if (!box || !P) return;
   const s = P.steps[P.i], it = P.items[s.i], ex = s.k === 'work' ? P.exs[it.exId] : null, reps = s.dur == null;
-  box.className = ex ? ex.type : 'rest';
+  box.className = ex ? ex.type : 'rest'; const how = ex && HOW[ex.id];
   const lbl = ex && ex.type !== 'mma' ? 'Serie' : 'Asalto';
   box.innerHTML = `<div class="row"><button data-act="stop">Terminar</button><span class="grow">${esc(P.name)}</span><span id="kc" style="min-width:78px;text-align:right"></span></div><div class="prog"><i id="pr"></i></div>
   <div class="mid"><h1>${esc(stepName(s))}</h1><div class="big">${ex && it.sets > 1 ? `${lbl} ${s.n} de ${it.sets}` : ''}</div>${reps ? `<div class="fields">${stepper('p', 'reps', 'Repeticiones', s.reps)}${stepper('p', 'kg', 'Peso (kg)', s.kg)}</div>` : ''}
-  <div class="clock num ${reps ? 's' : ''}" id="ck" role="timer"></div>${s.k === 'rest' ? '<button data-act="plus">+15 segundos</button>' : ''}<div class="big">${esc(nextWork())}</div><p id="lock" ${lockFail ? '' : 'hidden'}>No se puede mantener la pantalla encendida: alarga el bloqueo automático de tu móvil.</p></div>
+  ${how && Figure.has(how[1]) ? Figure.html(how[1], stepName(s)) : ''}<div class="clock num ${reps ? 's' : how && how[1] ? 'm' : ''}" id="ck" role="timer"></div>${s.k === 'rest' ? '<button data-act="plus">+15 segundos</button>' : ''}${how ? `<p class="how">${how[0]}</p>` : ''}<div class="big">${esc(nextWork())}</div>${ex ? '' : `<p id="lock" ${lockFail ? '' : 'hidden'}>No se puede mantener la pantalla encendida: alarga el bloqueo automático de tu móvil.</p>`}</div>
   <div class="ctl"><button data-act="prev" ${P.i ? '' : 'disabled'}>Anterior</button>${reps ? `<button class="main" data-act="set-done">Serie hecha</button>` : `<button class="main" data-act="pp">${P.since ? 'Pausa' : 'Seguir'}</button>`}<button data-act="skip">Saltar</button></div>${reps ? `<button data-act="pp" style="margin:10px auto 0">${P.since ? 'Pausa' : 'Seguir'}</button>` : ''}`;
-  tick();
+  Figure.run(); tick();
 }
 function tick() {
   if (!P) return;
@@ -359,7 +359,7 @@ function render() {
   const tab = { editor: 'entrenar', resumen: 'entrenar', ejercicio: 'ejercicios' }[v] || v;
   $('#tabs').hidden = v === 'entreno'; $('#tabs').style.display = v === 'entreno' ? 'none' : '';
   $('#tabs').innerHTML = TABS.map(([k, l, d]) => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${l}</a>`).join('');
-  scrollTo(0, y); clearInterval(timer);
+  scrollTo(0, y); clearInterval(timer); Figure.run();
   if (v === 'entreno') { drawPlay(); timer = setInterval(tick, 200); awake(); }
 }
 addEventListener('hashchange', () => { if (dlg.open) dlg.close(); render(); });

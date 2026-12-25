@@ -10,7 +10,11 @@ const LEVELS = { suave: ['Suave', 0.8], normal: ['Normal', 1], intenso: ['Intens
 const X = (id, name, type, mode, met, muscles, caps) => ({ id, name, type, mode, met, muscles, caps });
 const TYPES = { calent: 'Calentamiento', mma: 'MMA', fuerza: 'Fuerza' };
 const NECK = (id, name, met, caps) => X(id, name, 'calent', 'tiempo', met, { cuello: 3 }, caps);
+const KNEE = (k, n) => X('trote-rod-' + k, 'Trote con rodilla ' + n, 'calent', 'tiempo', 7, { cuadriceps: 2, core: 3, gluteo: 2, gemelos: 2 }, { cardio: 3, tecnica: 3, potencia: 1 });
+const ELBOW = (k, n) => X('trote-codo-' + k, 'Trote con ' + n, 'calent', 'tiempo', 7, { hombros: 3, core: 3, gemelos: 2, espalda: 1, cuadriceps: 1 }, { cardio: 3, tecnica: 3 });
 const BUILTIN = [
+  ELBOW('horizontal', 'codo horizontal'), ELBOW('ascendente', 'codo ascendente'), ELBOW('diagonal', 'codo diagonal'), ELBOW('descendente', 'codo descendente'), ELBOW('giratorio', 'codo giratorio'), ELBOW('frontal', 'codo frontal de ataque'), ELBOW('defensa', 'codo frontal de defensa'), ELBOW('bloqueo', 'bloqueo de codo'),
+  KNEE('recta', 'recta'), KNEE('diagonal', 'diagonal'), KNEE('curva', 'curva'), KNEE('clinch', 'en clinch'), KNEE('salto', 'en salto'),
   NECK('cuello-si', 'Cuello: sí con la cabeza', 2.3, { movilidad: 3 }),
   NECK('cuello-no', 'Cuello: no con la cabeza', 2.3, { movilidad: 3 }),
   NECK('cuello-oreja', 'Cuello: oreja al hombro', 2.3, { movilidad: 3 }),
@@ -30,9 +34,9 @@ const BUILTIN = [
   X('rodillas-circ', 'Círculos de rodillas', 'calent', 'tiempo', 2.3, { cuadriceps: 2, isquios: 1, gemelos: 1 }, { movilidad: 3 }),
   X('tobillos', 'Tobillos y pies', 'calent', 'tiempo', 2.3, { gemelos: 3 }, { movilidad: 3 }),
   X('trote', 'Trote ligero', 'calent', 'tiempo', 7, { gemelos: 3, cuadriceps: 2, isquios: 2, gluteo: 1 }, { cardio: 3 }),
-  ...[['jab', 'jab'], ['cross', 'cross'], ['swing', 'swing'], ['gancho', 'gancho'], ['uppercut', 'uppercut'], ['reverso', 'reverso'], ['codos', 'codos']].map(([k, n]) =>
+  ...[['jab', 'jab'], ['cross', 'cross'], ['swing', 'swing'], ['gancho', 'gancho'], ['uppercut', 'uppercut'], ['reverso', 'reverso'], ['codos', 'codos variados']].map(([k, n]) =>
     X('trote-' + k, 'Trote con ' + n, 'calent', 'tiempo', 7, { hombros: 3, gemelos: 2, core: 2, cuadriceps: 1, triceps: 1 }, { cardio: 3, tecnica: 3 })),
-  ...[['frontal', 'patada frontal'], ['lateral', 'patada lateral'], ['rodillas', 'rodillas']].map(([k, n]) =>
+  ...[['frontal', 'patada frontal'], ['lateral', 'patada lateral'], ['rodillas', 'rodillas variadas']].map(([k, n]) =>
     X('trote-' + k, 'Trote con ' + n, 'calent', 'tiempo', 7, { cuadriceps: 3, gluteo: 2, core: 2, gemelos: 2, isquios: 1 }, { cardio: 3, tecnica: 3, movilidad: 1 })),
   X('trote-cucharita', 'Trote con patada cucharita', 'calent', 'tiempo', 7, { cuadriceps: 2, gluteo: 2, core: 2, gemelos: 2 }, { cardio: 3, tecnica: 3 }), // patada baja a tobillo, tibia o rodilla con el canto interior del pie
   X('esquivas', 'Esquivas', 'mma', 'tiempo', 5.5, { core: 3, cuadriceps: 2, gemelos: 1, cuello: 1 }, { tecnica: 3, cardio: 2, movilidad: 1 }),
@@ -90,7 +94,7 @@ const S = (exId, sets, reps, rest, kg = 0, level = 'normal') => ({ t: 'ex', exId
 const R = (sec, name) => name ? { t: 'rest', sec, name } : { t: 'rest', sec };
 const NECK_WARM = [...['si', 'no', 'oreja', 'medios', 'circulos', 'barbilla'].map(k => T('cuello-' + k, 1, 15, 0)), ...['giro-izq', 'giro-der', 'frente', 'nuca', 'lado-izq', 'lado-der'].flatMap(k => [R(5), T('iso-' + k, 1, 8, 0, 'suave')])];
 const WARM = [...NECK_WARM, R(10), ...['molinos', 'giros-tronco', 'codos-munecas', 'cintura-cadera', 'rodillas-circ', 'tobillos'].map(k => T(k, 1, 35, 0)),
-  R(15), T('trote', 1, 120, 0), ...['jab', 'cross', 'swing', 'gancho', 'uppercut', 'reverso', 'codos', 'frontal', 'lateral', 'cucharita', 'rodillas'].map(k => T('trote-' + k, 1, 90, 0))];
+  R(15), T('trote', 1, 120, 0), ...['jab', 'cross', 'swing', 'gancho', 'uppercut', 'reverso', ...['horizontal', 'ascendente', 'diagonal', 'descendente', 'giratorio', 'frontal', 'defensa', 'bloqueo'].map(k => 'codo-' + k), 'frontal', 'lateral', 'cucharita', ...['recta', 'diagonal', 'curva', 'clinch', 'salto'].map(k => 'rod-' + k)].map(k => T('trote-' + k, 1, 40, 0))];
 const PUSH = S('flexiones', 3, 15, 60);
 const TEMPLATES = [
   { id: 'tpl-mma-solo', name: 'Día de MMA, solo', items: [...WARM, R(300, 'Ponerse las vendas'), T('sombra', 3, 180, 60), R(60), T('esquivas', 2, 120, 45), R(60), T('u-cuerda', 2, 120, 45), R(60), T('combinaciones', 3, 180, 60), R(60), T('saco', 4, 180, 60), R(120), PUSH] },
@@ -102,6 +106,25 @@ const TEMPLATES = [
   { id: 'tpl-fuerza', name: 'Fuerza de cuerpo completo', items: [T('movilidad', 1, 300, 0), S('sentadilla', 4, 6, 120), R(120), S('press-banca', 4, 6, 120), R(120), S('dominadas', 4, 6, 120), R(90), S('elev-piernas', 3, 12, 60)] },
   { id: 'tpl-mixta', name: 'Lucha y potencia', items: [T('comba', 1, 300, 0), R(60), S('cargada', 4, 4, 120), R(120), T('derribos', 4, 180, 60), R(90), T('grappling', 3, 300, 60), R(60), S('cuello-ej', 3, 15, 45)] }
 ];
+// Frase clave y animación (de anim.js) de cada movimiento.
+const HOW = {
+  'trote-jab': ['Estira el brazo de delante y vuelve rápido a la guardia. La otra mano, pegada a la cara.', 'jab'],
+  'cuello-no': ['Gira despacio de un hombro al otro, sin forzar.', 'cabezaNo'],
+  'trote-codo-horizontal': ['Codo a la altura del hombro, paralelo al suelo. Gira la cadera y el pie de atrás.', 'codo'],
+  'trote-codo-ascendente': ['Sube el codo por el centro hacia la barbilla, como un uppercut.'],
+  'trote-codo-diagonal': ['Baja el codo cruzado, de fuera hacia dentro.'],
+  'trote-codo-descendente': ['Levanta el codo y déjalo caer de arriba abajo.'],
+  'trote-codo-giratorio': ['Mira por encima del hombro antes de girar y golpea con el codo de atrás.'],
+  'trote-codo-frontal': ['Punta del codo al frente y avanza con un paso.'],
+  'trote-codo-defensa': ['Punta del codo al frente, sin avanzar: el rival choca al entrar. La otra mano protege la cara.'],
+  'trote-codo-bloqueo': ['Baja el codo pegado al costado, sin bajar la mano de la cara.'],
+  'trote-rod-recta': ['Empuja la cadera al frente y súbete a la punta del pie de apoyo.', 'rodilla'],
+  'trote-rod-diagonal': ['Sube la rodilla en ángulo, hacia las costillas.'],
+  'trote-rod-curva': ['Abre la cadera y entra por el lado, en arco.'],
+  'trote-rod-clinch': ['Manos detrás de la cabeza del rival: tira hacia abajo mientras subes la rodilla.'],
+  'trote-rod-salto': ['Impulsa con una pierna, sube la otra rodilla y cae en guardia.'],
+  'trote-cucharita': ['Patada baja a tobillo, tibia o rodilla con el canto interior del pie.']
+};
 // Mitad izquierda de cada figura; la otra mitad es su espejo.
 const BODY_BASE = 'M100 46L90 48L89 62Q72 67 60 72Q44 80 41 104L36 142L24 192L18 214Q17 228 27 228Q33 222 35 210L49 166L58 126L64 150L64 184Q55 212 56 244L61 290L62 332L66 370L56 384Q56 390 66 390L80 388L82 342L87 292L97 222L100 214Z';
 const ARM = 'M44 108Q54 106 59 98Q60 122 51 143L39 141Z', FORE = 'M38 146L50 148L42 180L32 202L26 196Z', DELT = 'M60 75Q46 81 44 104Q55 102 62 90Q66 80 73 72Z';

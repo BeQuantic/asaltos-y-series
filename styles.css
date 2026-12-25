@@ -31,7 +31,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 #tabs{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--sb));z-index:5;justify-content:center}
 #tabs a{flex:1;max-width:200px;min-height:50px;display:grid;place-items:center;align-content:center;gap:2px;text-decoration:none;color:var(--dim);font-size:13px;font-weight:600;border-radius:8px}
 #tabs a[aria-current]{color:var(--mma)}#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.seg{display:flex;gap:2px;background:var(--soft);border-radius:8px;padding:3px}.seg button{flex:1;background:none;padding:6px 8px;min-height:44px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:flex;gap:2px;background:var(--soft);border-radius:8px;padding:3px}.seg button{flex:1 1 auto;background:none;padding:6px 4px;font-size:15px;min-height:44px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .item{border-radius:10px;background:var(--soft);padding:14px;display:grid;gap:12px}.item button{background:var(--bg)}.item .seg{background:var(--bg)}.item .seg button{background:none}.item .seg button[aria-pressed=true]{background:var(--ink)}
 .item.rest{background:none;border:1.5px dashed var(--line)}.item.rest button{background:var(--soft)}
@@ -47,7 +47,7 @@ label.f{display:grid;gap:4px;font-weight:600}
 .cols i{display:block;width:100%;max-width:26px;background:var(--mma);border-radius:4px 4px 0 0}.cols i.fuerza{background:var(--fue)}.cols i.calent{background:var(--cal)}.cols i+i{border-radius:0;margin-top:2px}
 .xl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;font-size:13px;color:var(--dim);text-align:center}
 .key{display:flex;flex-wrap:wrap;gap:18px;font-size:15px}
-#play{position:fixed;inset:0;z-index:10;color:#fff;background:#241a1d;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding:calc(12px + var(--st)) 18px calc(16px + var(--sb));text-align:center;overflow:auto}
+#play{position:fixed;inset:0;z-index:10;color:#fff;background:#241a1d;display:grid;grid-template-rows:auto auto 1fr auto auto;padding:calc(12px + var(--st)) 18px calc(16px + var(--sb));text-align:center;overflow:auto}
 #play.mma{background:var(--red)}#play.fuerza{background:var(--blue)}#play.calent{background:#006b59}
 #play button{background:#ffffff2b;color:#fff}#play button.main{background:#fff;color:#1c1315}
 #play .prog{height:6px;background:#ffffff3d;border-radius:3px;margin:8px 0}#play .prog i{display:block;height:100%;background:#fff;border-radius:3px}
@@ -55,7 +55,11 @@ label.f{display:grid;gap:4px;font-weight:600}
 #play h1{font-size:clamp(34px,10vw,60px)}#play .big{font-size:20px;font-weight:600}
 #play .ctl{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px;max-width:560px;width:100%;margin:auto}#play .ctl button{min-height:62px}
 #play .step>span{color:#fff}#play .step input{background:#ffffff1f;font-size:24px}#play .fields{width:min(100%,420px);grid-template-columns:1fr 1fr}
-@media(max-height:480px){#play .clock{font-size:26vh}#play .clock.s{font-size:16vh}}
+#play .clock.m{font-size:min(29vw,19vh)}#play .how{max-width:34em}
+.fig-move{display:block;width:min(64vw,31vh);max-width:300px;aspect-ratio:172/178;--hit:var(--mma)}#play .fig-move{--hit:#ffd23f}
+.fig-move .act{stroke:var(--hit)}.fig-move .hit,.fig-move .dir{stroke:var(--hit)}.fig-move .face{fill:var(--face,var(--bg));stroke:var(--face,var(--bg))}#play .fig-move{--face:#006b59}.demo{display:grid;justify-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:14px;text-align:center}
+@media(max-height:760px){#play .fig-move{width:27vh}#play .clock.m{font-size:14vh}#play .mid{gap:6px}#play h1{font-size:32px}#play .big{font-size:18px}}
+@media(max-height:480px){#play .fig-move{display:none}#play .clock{font-size:26vh}#play .clock.s{font-size:16vh}}
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:86dvh;padding:18px;overflow:auto}dialog::backdrop{background:#0009}
 dialog .stick{position:sticky;top:-18px;background:var(--bg);padding:6px 0 12px;display:grid;gap:10px;z-index:1}
 .pick{display:flex;width:100%;text-align:left;align-items:center;background:none;border-radius:0;border-top:1px solid var(--line);padding:10px 2px;min-height:54px}

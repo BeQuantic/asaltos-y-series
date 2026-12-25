@@ -14,6 +14,7 @@ Después funciona sin conexión. Los datos se guardan solo en el dispositivo; en
 ## Código
 
 - `data.js`: ejercicios, plantillas y dibujo del cuerpo
+- `anim.js`: muñeco animado de los movimientos
 - `calc.js`: duración, calorías y reparto del trabajo
 - `store.js`: guardado de datos
 - `app.js`: pantallas y temporizador
