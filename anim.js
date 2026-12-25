@@ -40,6 +40,10 @@ const Figure = (() => {
       return;
     }
     const p = pose(a, t), side = a.view === 'side', L = 27, G = 39;
+    if (side) { // el hombro cercano se mantiene dentro del torso para que no asome por la espalda
+      const c = [p.neck[0], p.neck[1] + 9], d = Math.hypot(p.shR[0] - c[0], p.shR[1] - c[1]), m = 4;
+      if (d > m) p.shR = mid(c, p.shR, m / d);
+    }
     const arm = k => [p['sh' + k], side ? joint(p['sh' + k], p['h' + k], L, 1) : p['e' + k], p['h' + k]];
     const leg = k => { const h = side ? p.hip : p['hp' + k], f = p['f' + k]; return [h, side ? joint(h, f, G, 0) : p['k' + k], f, side ? [f[0] + 9, f[1] + 3] : [f[0] + (k === 'L' ? 6 : -6), f[1] + 4]]; };
     // De lado y mirando a la derecha, el costado derecho es el que queda cerca. De frente, el brazo que golpea va encima.
