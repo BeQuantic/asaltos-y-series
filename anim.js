@@ -11,7 +11,29 @@ const Figure = (() => {
   const KNEE = { hip: [106, 110], neck: [95, 61], head: [98, 41], shL: [100, 66], hL: [122, 58], hR: [109, 60], fR: [128, 136], fL: [118, 183] };
   const FWD = { hip: [100, 116], neck: [109, 65], head: [115, 47], shL: [112, 70], hL: [128, 60], fR: [70, 180] };
   const run = (t, k) => { const c = cos(t), s = sin(t); return { ['f' + k]: [96 + 30 * c, 178 - Math.max(0, -s) * 34], ['h' + k]: [112 - 20 * c, 88 - 8 * c] }; };
+  // Fuerza. up() va de 0 a 1 y vuelve; mix() mezcla dos posturas; body() coloca torso y cabeza a partir de cadera y hombros.
+  const up = t => (1 - cos(t)) / 2, mix = (a, b, u) => { const o = {}; for (const k in a) o[k] = mid(a[k], b[k] || a[k], u); return o; };
+  const body = (hip, S, head, more) => ({ hip, neck: [S[0], S[1] - 9], head, shL: [S[0] + 2, S[1]], shR: S, ...more });
+  const rep = (ms, act, a, b, more) => ({ view: 'side', ms, act, fn: t => mix(a, b, up(t)), ...more });
+  const STAND = (more, dy = 0) => body([96, 108 + dy], [97, 64 + dy], [101, 36 + dy], { fL: [104, 184], fR: [94, 184], ...more });
+  const STEP = more => body([94, 110], [98, 66], [103, 38], { fL: [116, 184], fR: [74, 184], ...more });
+  const LOW = [10, 98, 190, 100], PLANK = { fL: [33, 181], fR: [32, 181], tL: [3, 6], tR: [3, 6] };
+  const lunge = more => rep(2800, ['legR'], STAND({ hL: [116, 110], hR: [114, 112] }), body([96, 138], [98, 94], [102, 66], { fL: [54, 180], tL: [5, 7], fR: [128, 184], hL: [106, 144], hR: [104, 146] }), more);
   const ANIMS = {
+    sentadilla: rep(2800, ['legL', 'legR'], STAND({ hL: [116, 66], hR: [112, 66] }), body([74, 146], [97, 107], [110, 82], { fL: [104, 184], fR: [94, 184], hL: [117, 106], hR: [112, 107] }), { band: p => [[p.fR, p.hR]] }),
+    sentSalto: { box: [22, -6, 184, 202], view: 'side', ms: 1900, act: ['legL', 'legR'], keys: [[0, STAND({ hL: [116, 90], hR: [112, 92] })], [.34, body([76, 142], [98, 102], [110, 77], { fL: [104, 184], fR: [94, 184], hL: [124, 96], hR: [118, 98] })], [.54, STAND({ fL: [102, 158], fR: [94, 158], tL: [6, 9], tR: [6, 9], hL: [92, 88], hR: [86, 88] }, -22)], [.74, body([84, 130], [98, 88], [107, 61], { fL: [104, 184], fR: [94, 184], hL: [120, 92], hR: [116, 94] })], [1, STAND({ hL: [116, 90], hR: [112, 92] })]] },
+    zancada: lunge(), zancadaManc: lunge({ db: 1 }),
+    remoGoma: rep(2400, ['armR'], STEP({ hL: [148, 84], hR: [150, 86] }), STEP({ hL: [110, 88], hR: [104, 90] }), { anchor: [190, 90], band: (p, a) => [[a, p.hL], [a, p.hR]] }),
+    pressGoma: rep(2400, ['armR'], STEP({ hL: [118, 80], hR: [114, 82] }), STEP({ hL: [152, 72], hR: [150, 74] }), { anchor: [38, 82], band: (p, a) => [[a, p.hR]] }),
+    facePull: rep(2600, ['armR'], STEP({ hL: [148, 54], hR: [150, 56], eR: [125, 62], eL: [124, 60] }), STEP({ hL: [114, 42], hR: [110, 44], eR: [84, 50], eL: [92, 50] }), { anchor: [190, 50], band: (p, a) => [[a, p.hL], [a, p.hR]] }),
+    golpeGoma: { view: 'side', ms: 1700, act: ['armR', 'armL'], anchor: [38, 76], band: (p, a) => [[a, p.hR], [a, p.hL]], fn: t => { const s = sin(t), a = Math.max(0, s) ** .7, b = Math.max(0, -s) ** .7; return { neck: [99 + 6 * a + 2 * b, 64], head: [106 + 6 * a + 2 * b, 45], hip: [92 + 4 * a, 116], shL: [104 + 4 * b, 71], hR: [113 + 44 * a, 60 + 6 * a], hL: [122 + 38 * b, 60 + 4 * b] }; } },
+    giroGoma: { view: 'front', ms: 3000, act: ['armL', 'armR'], anchor: [18, 88], band: (p, a) => [[a, p.hR]], fn: t => { const s = -cos(t), x = 100 + 40 * s; return { shL: [116 - 3 * Math.abs(s) + 3 * s, 72], shR: [84 + 3 * Math.abs(s) + 3 * s, 72], neck: [100 + 2 * s, 66], head: [100 + 3 * s, 44], hL: [x + 2, 88], hR: [x - 2, 88], eL: [(118 + x) / 2 + 3, 84], eR: [(82 + x) / 2 - 3, 84], fL: [124, 184], fR: [76, 184], kL: [118, 150], kR: [82, 150] }; } },
+    pressManc: { view: 'front', ms: 2600, act: ['armL', 'armR'], db: 1, fn: t => mix({ hL: [132, 60], hR: [68, 60], eL: [137, 86], eR: [63, 86] }, { hL: [118, 22], hR: [82, 22], eL: [128, 47], eR: [72, 47] }, up(t)) },
+    curl: { view: 'side', ms: 2400, act: ['armR'], db: 1, fn: t => { const g = Math.PI / 2 - up(t) * 2.3, h = [98 + 27 * Math.cos(g), 90 + 26 * Math.sin(g)]; return STAND({ eR: [98, 90], eL: [103, 90], hR: h, hL: [h[0] + 5, h[1]] }); } },
+    gemelo: rep(2000, ['legR', 'legL'], STAND({ hL: [104, 114], hR: [98, 116] }), STAND({ hL: [104, 104], hR: [98, 106], fL: [104, 174], fR: [94, 174], tL: [9, 11], tR: [9, 11] }, -10), { box: [22, 6, 180, 190] }),
+    puente: rep(2800, ['legR', 'body'], body([98, 180], [54, 180], [30, 178], { fL: [138, 184], fR: [134, 184], hL: [102, 186], hR: [98, 187], eL: [79, 185], eR: [76, 186] }), body([93, 155], [54, 180], [30, 178], { fL: [138, 184], fR: [134, 184], hL: [102, 186], hR: [98, 187], eL: [79, 185], eR: [76, 186] }), { knee: 'up', box: LOW }),
+    flexion: rep(2400, ['armR'], body([105, 153], [148, 136], [168, 121], { ...PLANK, hL: [155, 185], hR: [151, 186] }), body([109, 171], [155, 165], [177, 153], { ...PLANK, hL: [155, 185], hR: [151, 186] }), { elbow: 'back', box: LOW }),
+    plancha: rep(3600, ['body'], body([103, 168], [148, 158], [170, 146], { ...PLANK, fL: [27, 181], fR: [26, 181], eL: [152, 184], eR: [148, 184], hL: [176, 185], hR: [172, 186] }), body([103, 165], [148, 157], [170, 145], { ...PLANK, fL: [27, 181], fR: [26, 181], eL: [152, 184], eR: [148, 184], hL: [176, 185], hR: [172, 186] }), { box: LOW }),
     // Puños
     jab: go(1700, 'armL', [173, 59], [.24, .4], [[0, {}], [.12, { hip: [91, 117] }], ...hold(.26, .36, { hip: [98, 116], neck: [106, 64], head: [112, 46], shL: [115, 67], hL: [168, 60], hR: [116, 60], fL: [126, 184] }), ...back(.58)]),
     cross: go(1800, 'armR', [176, 60], [.28, .42], [[0, {}], [.14, { hip: [90, 117], neck: [96, 64], head: [103, 45] }], ...hold(.3, .4, { ...FWD, neck: [113, 66], head: [118, 48], shR: [117, 74], hR: [170, 61] }), ...back(.64)]),
@@ -63,8 +85,8 @@ const Figure = (() => {
   const ease = t => t * t * (3 - 2 * t), mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const L = 27, G = 39;
   // Codo o rodilla a partir de los extremos, con huesos de longitud fija. axis: hacia dónde dobla (0 delante, 1 abajo).
-  const joint = (a, b, l, axis) => {
-    const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.min(Math.hypot(dx, dy), 2 * l - .1) || 1, h = Math.sqrt(l * l - d * d / 4), m = mid(a, b, .5), n = [-dy / d * h, dx / d * h], s = n[axis] >= 0 ? 1 : -1;
+  const joint = (a, b, l, axis, dir = 1) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.min(Math.hypot(dx, dy), 2 * l - .1) || 1, h = Math.sqrt(l * l - d * d / 4), m = mid(a, b, .5), n = [-dy / d * h, dx / d * h], s = n[axis] * dir >= 0 ? 1 : -1;
     return [m[0] + n[0] * s, m[1] + n[1] * s];
   };
   const pose = (a, t) => {
@@ -77,8 +99,8 @@ const Figure = (() => {
         const c = [out.neck[0], out.neck[1] + 9], d = Math.hypot(out.shR[0] - c[0], out.shR[1] - c[1]); if (d > 4) out.shR = mid(c, out.shR, 4 / d);
       }
       for (const k of ['L', 'R']) {
-        const ik = joint(out['sh' + k], out['h' + k], L, 1), e = 'e' + k; out[e] = p[e] || q[e] ? mid(p[e] || ik, q[e] || ik, u) : ik;
-        out['hp' + k] = out.hip; out['k' + k] = joint(out.hip, out['f' + k], G, 0);
+        const ik = a.elbow ? joint(out['sh' + k], out['h' + k], L, 0, -1) : joint(out['sh' + k], out['h' + k], L, 1), e = 'e' + k; out[e] = p[e] || q[e] ? mid(p[e] || ik, q[e] || ik, u) : ik;
+        out['hp' + k] = out.hip; out['k' + k] = a.knee ? joint(out.hip, out['f' + k], G, 1, -1) : joint(out.hip, out['f' + k], G, 0);
       }
       const w = out.turn[0]; if (w !== 1) { const c = out.hip[0]; for (const k in out) if (k === 'tL' || k === 'tR') out[k] = [out[k][0] * w, out[k][1]]; else if (k !== 'turn' && k !== 'foe') out[k] = [c + (out[k][0] - c) * w, out[k][1]]; }
     }
@@ -93,7 +115,8 @@ const Figure = (() => {
   const html = (key, label) => {
     const a = ANIMS[key]; if (!a) return '';
     const glove = a.keys?.some(k => k[1].foe) ? `<circle class="foe" r="${a.big ? 13 : 9}" fill="none" stroke="currentColor" stroke-width="4"/>` : '';
-    return `<svg class="fig-move" data-anim="${key}" viewBox="${a.view === 'side' ? 28 : 14} 14 172 182" role="img" aria-label="${label}">${a.view === 'head' ? HEAD(a) : `<path d="M30 191H170" stroke="currentColor" stroke-width="2" opacity=".35"/>${a.view === 'front' ? P('body', 30) : ''}${P('legL', 12)}${P('armL', 10)}${a.view === 'side' ? P('body', 20) : ''}<circle class="head" r="14" fill="currentColor"/>${P('legR', 12)}${P(a.view === 'front' ? 'armL2' : 'armR', 10)}${a.view === 'front' ? P('armR', 10) : ''}${glove}${a.hit ? HIT : ''}`}</svg>`;
+    const b = a.box || [a.view === 'side' ? 28 : 14, 14, 172, 182];
+    return `<svg class="fig-move${b[2] > b[3] * 1.5 ? ' low' : ''}" style="aspect-ratio:${b[2]}/${b[3]}" data-anim="${key}" viewBox="${b.join(' ')}" role="img" aria-label="${label}">${a.view === 'head' ? HEAD(a) : `<path d="M30 191H170" stroke="currentColor" stroke-width="2" opacity=".35"/>${a.view === 'front' ? P('body', 30) : ''}${P('legL', 12)}${P('armL', 10)}${a.view === 'side' ? P('body', 20) : ''}<circle class="head" r="14" fill="currentColor"/>${P('legR', 12)}${P(a.view === 'front' ? 'armL2' : 'armR', 10)}${a.view === 'front' ? P('armR', 10) : ''}${a.db ? '<path class="db" fill="none" stroke="currentColor" stroke-width="4"/><path class="db2" fill="none" stroke="currentColor" stroke-width="13"/>' : ''}${a.band ? `<path class="band" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 3"/>${a.anchor ? `<circle cx="${a.anchor[0]}" cy="${a.anchor[1]}" r="5" fill="currentColor"/>` : ''}` : ''}${glove}${a.hit ? HIT : ''}`}</svg>`;
   };
   const drawHead = (svg, a, t) => {
     const $ = c => svg.querySelector('.' + c), set = (c, o) => { for (const k in o) $(c).setAttribute(k, o[k]); };
@@ -120,6 +143,8 @@ const Figure = (() => {
     const b = $('body'); b.setAttribute('d', line([[p.neck[0], p.neck[1] + 9], p.hip])); b.setAttribute('opacity', side || a.act.includes('body') ? 1 : .6); b.classList.toggle('act', a.act.includes('body'));
     $('head').setAttribute('cx', p.head[0]); $('head').setAttribute('cy', p.head[1]);
     if (p.foe) { $('foe').setAttribute('cx', p.foe[0]); $('foe').setAttribute('cy', p.foe[1]); }
+    if (a.band) $('band').setAttribute('d', a.band(p, a.anchor).map(line).join(''));
+    if (a.db) { const hs = side ? [p.hR] : [p.hL, p.hR]; $('db').setAttribute('d', hs.map(h => line([[h[0] - 9, h[1]], [h[0] + 9, h[1]]])).join('')); $('db2').setAttribute('d', hs.map(h => line([[h[0] - 13, h[1]], [h[0] - 7, h[1]]]) + line([[h[0] + 7, h[1]], [h[0] + 13, h[1]]])).join('')); }
     if (a.hit) { $('hit').setAttribute('transform', `translate(${a.hit})${a.hit[0] < 75 ? ' scale(-1 1)' : ''}`); $('hit').style.opacity = t >= a.at[0] && t <= a.at[1] ? 1 : 0; }
   };
   let id = 0;

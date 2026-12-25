@@ -108,6 +108,21 @@ const TEMPLATES = [
 ];
 // Frase clave y animación (de anim.js) de cada movimiento.
 const HOW = {
+  'sentadilla-goma': ['Pisa la goma y sujétala a la altura de los hombros. Baja con la espalda recta y los talones en el suelo.', 'sentadilla'],
+  'sentadilla-salto': ['Baja, salta y cae suave, doblando las rodillas.', 'sentSalto'],
+  'zancadas-manc': ['Paso largo y baja recto, sin que la rodilla de atrás golpee el suelo. Alterna las piernas.', 'zancadaManc'],
+  'zancadas': ['Paso largo y baja recto, sin que la rodilla de atrás golpee el suelo. Alterna las piernas.', 'zancada'],
+  'remo-goma': ['Lleva los codos atrás, pegados al cuerpo, y junta los omóplatos.', 'remoGoma'],
+  'press-goma': ['Goma sujeta por detrás. Empuja al frente y vuelve despacio.', 'pressGoma'],
+  'face-pull-goma': ['Tira hacia la cara con los codos altos y vuelve despacio.', 'facePull'],
+  'golpe-goma': ['Goma sujeta por detrás. Alterna golpes rectos sin perder la guardia.', 'golpeGoma'],
+  'giro-goma': ['Brazos estirados y gira el tronco con control. A mitad, cambia de lado.', 'giroGoma'],
+  'press-manc': ['Sube las mancuernas sin arquear la espalda y baja despacio.', 'pressManc'],
+  'curl': ['Codos quietos junto al cuerpo. Sube y baja sin balancearte.', 'curl'],
+  'gemelo': ['Sube a las puntas, aguanta un instante y baja despacio.', 'gemelo'],
+  'puente-gluteo': ['Empuja con los talones, sube la cadera y aprieta el glúteo arriba.', 'puente'],
+  'flexiones': ['Cuerpo recto de la cabeza a los pies. Baja con los codos hacia atrás.', 'flexion'],
+  'plancha': ['Codos bajo los hombros, abdomen apretado y cadera alineada. Respira.', 'plancha'],
   'trote-cross': ['Estira el brazo de atrás girando la cadera y el pie de atrás. La otra mano, en la cara.', 'cross'],
   'trote-swing': ['Golpe amplio en arco, por fuera de la guardia del rival. Vuelve rápido a cubrirte.', 'swing'],
   'trote-gancho': ['Codo doblado a la altura del hombro. Gira cadera y pie de delante.', 'gancho'],

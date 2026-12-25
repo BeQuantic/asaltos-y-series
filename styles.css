@@ -58,7 +58,8 @@ label.f{display:grid;gap:4px;font-weight:600}
 #play .clock.m{font-size:min(29vw,19vh)}#play .how{max-width:34em}
 .fig-move{display:block;width:min(64vw,31vh);max-width:300px;aspect-ratio:172/182;--hit:var(--mma)}#play .fig-move{--hit:#ffd23f}
 .fig-move .act{stroke:var(--hit)}.fig-move .hit,.fig-move .dir{stroke:var(--hit)}.fig-move .push{stroke:var(--hit)}.fig-move .palm{fill:var(--hit)}.fig-move .face{fill:var(--face,var(--bg));stroke:var(--face,var(--bg))}#play .fig-move{--face:#006b59}.demo{display:grid;justify-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:14px;text-align:center}
-@media(max-height:760px){#play .fig-move{width:27vh}#play .clock.m{font-size:14vh}#play .mid{gap:6px}#play h1{font-size:32px}#play .big{font-size:18px}}
+#play.reps .fig-move{width:min(52vw,24vh)}#play .fig-move.low{width:min(78vw,40vh)}
+@media(max-height:760px){#play.reps .fig-move{width:18vh}#play.reps .clock{font-size:8vh}#play.reps .fig-move.low{width:32vh}#play.reps .how{font-size:15px;line-height:1.3}#play.reps .ctl button{min-height:52px}#play:not(.reps) .fig-move{width:27vh}#play .clock.m{font-size:14vh}#play .mid{gap:6px}#play h1{font-size:32px}#play .big{font-size:18px}}
 @media(max-height:480px){#play .fig-move{display:none}#play .clock{font-size:26vh}#play .clock.s{font-size:16vh}}
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:86dvh;padding:18px;overflow:auto}dialog::backdrop{background:#0009}
 dialog .stick{position:sticky;top:-18px;background:var(--bg);padding:6px 0 12px;display:grid;gap:10px;z-index:1}

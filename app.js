@@ -211,11 +211,11 @@ const stop = () => {
   ask('¿Terminar el entreno?', 'Puedes guardar lo que has hecho hasta ahora.', [['Guardar y terminar', () => { record({ skipped: P.steps[P.i].dur == null }); finish(); }], ['Seguir entrenando', () => was || cur() !== 'entreno' ? resume() : 0], ['Descartar', () => { P = null; ls.set('asaltos-active', null); go('entrenar'); render(); }]]);
 };
 const stepName = s => s.k === 'prep' ? 'Prepárate' : s.k === 'rest' ? P.items[s.i].name || 'Descanso' : P.exs[P.items[s.i].exId].name;
-const nextWork = () => { const s = P.steps.slice(P.i + 1).find(x => x.k === 'work'); if (!s) return 'Es lo último'; const it = P.items[s.i]; return `Después: ${stepName(s)}${it.sets > 1 ? `, ${s.n} de ${it.sets}` : ''}`; };
+const nextWork = () => { const s = P.steps.slice(P.i + 1).find(x => x.k === 'work'); if (!s) return 'Es lo último'; const it = P.items[s.i]; if (P.steps[P.i].i === s.i && s.n > 1) return `Después: ${P.exs[it.exId].type === 'mma' ? 'asalto' : 'serie'} ${s.n} de ${it.sets}`; return `Después: ${stepName(s)}${it.sets > 1 ? `, ${s.n} de ${it.sets}` : ''}`; };
 function drawPlay() {
   const box = $('#play'); if (!box || !P) return;
   const s = P.steps[P.i], it = P.items[s.i], ex = s.k === 'work' ? P.exs[it.exId] : null, reps = s.dur == null;
-  box.className = ex ? ex.type : 'rest'; const how = ex && HOW[ex.id];
+  box.className = (ex ? ex.type : 'rest') + (reps ? ' reps' : ''); const how = ex && HOW[ex.id];
   const lbl = ex && ex.type !== 'mma' ? 'Serie' : 'Asalto';
   box.innerHTML = `<div class="row"><button data-act="stop">Terminar</button><span class="grow">${esc(P.name)}</span><span id="kc" style="min-width:78px;text-align:right"></span></div><div class="prog"><i id="pr"></i></div>
   <div class="mid"><h1>${esc(stepName(s))}</h1><div class="big">${ex && it.sets > 1 ? `${lbl} ${s.n} de ${it.sets}` : ''}</div>${reps ? `<div class="fields">${stepper('p', 'reps', 'Repeticiones', s.reps)}${stepper('p', 'kg', 'Peso (kg)', s.kg)}</div>` : ''}
