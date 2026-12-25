@@ -32,8 +32,9 @@ const BUILTIN = [
   X('trote', 'Trote ligero', 'calent', 'tiempo', 7, { gemelos: 3, cuadriceps: 2, isquios: 2, gluteo: 1 }, { cardio: 3 }),
   ...[['jab', 'jab'], ['cross', 'cross'], ['swing', 'swing'], ['gancho', 'gancho'], ['uppercut', 'uppercut'], ['reverso', 'reverso'], ['codos', 'codos']].map(([k, n]) =>
     X('trote-' + k, 'Trote con ' + n, 'calent', 'tiempo', 7, { hombros: 3, gemelos: 2, core: 2, cuadriceps: 1, triceps: 1 }, { cardio: 3, tecnica: 3 })),
-  ...[['frontal', 'patada frontal'], ['lateral', 'patada lateral'], ['cucharita', 'patada cucharita'], ['rodillas', 'rodillas']].map(([k, n]) =>
+  ...[['frontal', 'patada frontal'], ['lateral', 'patada lateral'], ['rodillas', 'rodillas']].map(([k, n]) =>
     X('trote-' + k, 'Trote con ' + n, 'calent', 'tiempo', 7, { cuadriceps: 3, gluteo: 2, core: 2, gemelos: 2, isquios: 1 }, { cardio: 3, tecnica: 3, movilidad: 1 })),
+  X('trote-cucharita', 'Trote con patada cucharita', 'calent', 'tiempo', 7, { cuadriceps: 2, gluteo: 2, core: 2, gemelos: 2 }, { cardio: 3, tecnica: 3 }), // patada baja a tobillo, tibia o rodilla con el canto interior del pie
   X('esquivas', 'Esquivas', 'mma', 'tiempo', 5.5, { core: 3, cuadriceps: 2, gemelos: 1, cuello: 1 }, { tecnica: 3, cardio: 2, movilidad: 1 }),
   X('u-cuerda', 'Movimientos en U con cuerda', 'mma', 'tiempo', 6, { cuadriceps: 3, gluteo: 2, core: 3 }, { tecnica: 3, cardio: 2 }),
   X('combinaciones', 'Combinaciones de puños, patadas y esquivas', 'mma', 'tiempo', 7, { hombros: 3, core: 3, gluteo: 2, cuadriceps: 2, gemelos: 1, triceps: 1 }, { tecnica: 3, cardio: 3, potencia: 1 }),
@@ -87,14 +88,14 @@ const BUILTIN = [
 const T = (exId, sets, work, rest, level = 'normal') => ({ t: 'ex', exId, sets, work, rest, level, reps: 8, kg: 0 });
 const S = (exId, sets, reps, rest, kg = 0, level = 'normal') => ({ t: 'ex', exId, sets, reps, rest, kg, level, work: 60 });
 const R = (sec, name) => name ? { t: 'rest', sec, name } : { t: 'rest', sec };
-const NECK_WARM = [...['si', 'no', 'oreja', 'medios', 'circulos', 'barbilla'].map(k => T('cuello-' + k, 1, 30, 0)), ...['giro-izq', 'giro-der', 'frente', 'nuca', 'lado-izq', 'lado-der'].flatMap(k => [R(5), T('iso-' + k, 2, 8, 5, 'suave')])];
-const WARM = [...NECK_WARM, R(10), ...['molinos', 'giros-tronco', 'codos-munecas', 'cintura-cadera', 'rodillas-circ', 'tobillos'].map(k => T(k, 1, 60, 0)),
+const NECK_WARM = [...['si', 'no', 'oreja', 'medios', 'circulos', 'barbilla'].map(k => T('cuello-' + k, 1, 15, 0)), ...['giro-izq', 'giro-der', 'frente', 'nuca', 'lado-izq', 'lado-der'].flatMap(k => [R(5), T('iso-' + k, 1, 8, 0, 'suave')])];
+const WARM = [...NECK_WARM, R(10), ...['molinos', 'giros-tronco', 'codos-munecas', 'cintura-cadera', 'rodillas-circ', 'tobillos'].map(k => T(k, 1, 35, 0)),
   R(15), T('trote', 1, 120, 0), ...['jab', 'cross', 'swing', 'gancho', 'uppercut', 'reverso', 'codos', 'frontal', 'lateral', 'cucharita', 'rodillas'].map(k => T('trote-' + k, 1, 90, 0))];
 const PUSH = S('flexiones', 3, 15, 60);
 const TEMPLATES = [
   { id: 'tpl-mma-solo', name: 'Día de MMA, solo', items: [...WARM, R(300, 'Ponerse las vendas'), T('sombra', 3, 180, 60), R(60), T('esquivas', 2, 120, 45), R(60), T('u-cuerda', 2, 120, 45), R(60), T('combinaciones', 3, 180, 60), R(60), T('saco', 4, 180, 60), R(120), PUSH] },
   { id: 'tpl-mma-pareja', name: 'Día de MMA, en pareja', items: [...WARM, R(300, 'Ponerse las vendas'), T('sombra', 2, 180, 60), R(60), T('esquivas', 2, 120, 45), R(60), T('manoplas', 3, 180, 60), R(60), T('paos', 3, 180, 60), R(90), T('sparring-dirigido', 3, 180, 60), R(120), PUSH] },
-  { id: 'tpl-fuerza-casa', name: 'Día de fuerza en casa', items: [...WARM, R(120, 'Preparar el material'), S('sentadilla-goma', 3, 15, 60), R(60), S('remo-goma', 4, 15, 60), R(60), S('zancadas-manc', 3, 12, 60, 4.5), R(60), S('press-manc', 3, 12, 60, 4.5), R(60), S('giro-goma', 3, 12, 45), R(60), S('puente-gluteo', 3, 15, 45), R(90), PUSH, R(60), T('plancha', 3, 45, 45)] },
+  { id: 'tpl-fuerza-casa', name: 'Día de fuerza en casa', items: [...WARM, R(120, 'Preparar el material'), S('sentadilla-goma', 3, 15, 60), R(60), S('remo-goma', 4, 15, 60), R(60), S('zancadas-manc', 3, 12, 60, 9), R(60), S('press-manc', 3, 12, 60, 9), R(60), S('giro-goma', 3, 12, 45), R(60), S('puente-gluteo', 3, 15, 45), R(90), PUSH, R(60), T('plancha', 3, 45, 45)] },
   { id: 'tpl-calentar', name: 'Calentamiento completo', items: WARM },
   { id: 'tpl-cuello', name: 'Calentamiento de cuello', items: NECK_WARM },
   { id: 'tpl-striking', name: 'Golpeo por asaltos', items: [T('comba', 2, 180, 60), R(60), T('sombra', 2, 180, 60), R(60), T('saco', 5, 300, 60), R(90), T('plancha', 3, 45, 30)] },
