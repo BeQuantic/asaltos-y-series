@@ -34,7 +34,15 @@ window.claude?.hot?.snapshot?.(() => ({ draft, exDraft, P }));
 const heat = p => p <= 0 ? .13 : Math.min(1, .3 + p / 20 * .7);
 const bodySvg = (m, label) => `<svg class="body" viewBox="8 0 396 394" role="img" aria-label="${esc(label)}">${BODY.map((side, i) => `<g transform="translate(${i * 212} 0)">${['', 'translate(200 0) scale(-1 1)'].map(t => `<g transform="${t}"><path d="${BODY_BASE}" fill="#8b071d"/>${Object.entries(side).map(([k, d]) => `<path d="${d}" fill="#fff" fill-opacity="${heat(m[k] || 0).toFixed(2)}" data-act="muscle" data-k="${k}" data-p="${Math.round(m[k] || 0)}"><title>${MUSCLES[k]}: ${Math.round(m[k] || 0)} %</title></path>`).join('')}</g>`).join('')}<ellipse cx="100" cy="28" rx="17" ry="22" fill="#8b071d"/></g>`).join('')}</svg>`;
 const bars = (o, names, n = 99) => { const e = Object.keys(names).map(k => [k, o[k] || 0]).sort((a, b) => b[1] - a[1]).slice(0, n), max = Math.max(...e.map(x => x[1]), 1); return e.map(([k, v]) => `<div class="bar"><span>${names[k]}</span><span><b style="width:${v / max * 100}%;${v ? '' : 'visibility:hidden'}"></b></span><span>${Math.round(v)} %</span></div>`).join(''); };
-const mix = r => { let h = ''; for (const it of r.items) { const ex = it.t === 'ex' && exOf(it.exId); if (it.t === 'ex' && !ex) continue; const s = ex ? itemSecs(it, ex) : null; h += `<i class="${ex ? ex.type : 'rest'}" style="flex:${ex ? s.work + s.rest : it.sec}"></i>`; } return `<div class="mix" aria-hidden="true">${h}</div>`; };
+const mix = r => { // tramos seguidos del mismo tipo se dibujan juntos; las pausas cortas van con el tramo anterior
+  const a = [];
+  for (const it of r.items) {
+    const ex = it.t === 'ex' && exOf(it.exId); if (it.t === 'ex' && !ex) continue;
+    const s = ex && itemSecs(it, ex), sec = ex ? s.work + s.rest : it.sec, l = a.at(-1);
+    if (l && (ex ? l[0] === ex.type : sec <= 15)) l[1] += sec; else a.push([ex ? ex.type : 'rest', sec]);
+  }
+  return `<div class="mix" aria-hidden="true">${a.map(([k, v]) => `<i class="${k}" style="flex:${v}"></i>`).join('')}</div>`;
+};
 const topM = m => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => MUSCLES[k].toLowerCase()).join(', ');
 const describe = it => { const ex = exOf(it.exId); return ex.mode === 'series' ? `${it.sets} × ${it.reps}${it.kg ? ` con ${nf(it.kg, 1)} kg` : ''}` : `${it.sets} × ${clock(it.work)}`; };
 const seg = (act, opts, val, extra = '') => `<div class="seg" role="group">${opts.map(([k, l]) => `<button data-act="${act}" data-v="${k}" ${extra} aria-pressed="${String(k) === String(val)}">${l}</button>`).join('')}</div>`;
@@ -133,7 +141,7 @@ const opened = new WeakSet(); // los calentamientos se muestran plegados
 document.addEventListener('toggle', e => { const it = e.target.matches?.('details.item') && draft?.items[e.target.dataset.i]; if (it) e.target.open ? opened.add(it) : opened.delete(it); }, true);
 const itemCard = (it, i) => {
   const tools = `<div class="tools"><button data-act="up" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Subir">↑</button><button data-act="down" data-i="${i}" ${i < draft.items.length - 1 ? '' : 'disabled'} aria-label="Bajar">↓</button>${it.t === 'ex' ? `<button data-act="rest-after" data-i="${i}">Descanso después</button>` : ''}<button data-act="dup" data-i="${i}">Duplicar</button><button data-act="rm" data-i="${i}">Quitar</button></div>`;
-  if (it.t === 'rest') return `<div class="item rest"><h3>Descanso</h3><div class="fields">${stepper(i, 'sec', 'Tiempo', it.sec)}</div>${tools}</div>`;
+  if (it.t === 'rest') return `<div class="item rest"><h3>${esc(it.name || 'Descanso')}</h3><div class="fields">${stepper(i, 'sec', 'Tiempo', it.sec)}</div>${tools}</div>`;
   const ex = exOf(it.exId); if (!ex) return `<div class="item"><p>Este ejercicio ya no existe.</p>${tools}</div>`;
   const s = ex.mode === 'series', t = itemSecs(it, ex), k = kcalOf(ex, it.level, weight(), t.work, t.rest, it.sets - 1);
   const body = `  <div class="fields">${stepper(i, 'sets', ex.type !== 'mma' ? 'Series' : 'Asaltos', it.sets)}${s ? stepper(i, 'reps', 'Repeticiones', it.reps) + stepper(i, 'kg', 'Peso (kg)', it.kg) : stepper(i, 'work', 'Tiempo', it.work)}${stepper(i, 'rest', 'Pausa entre ' + (ex.type !== 'mma' ? 'series' : 'asaltos'), it.rest)}</div>
@@ -165,7 +173,7 @@ const cue = k => {
 };
 const say = () => { // voz del propio móvil: dice qué toca sin mirar la pantalla
   if (!P || !Store.cfg('voice', true) || !window.speechSynthesis) return;
-  const s = P.steps[P.i], n = P.steps.slice(P.i + 1).find(x => x.k === 'work'), t = s.k === 'work' ? (s.n === 1 ? stepName(s) : '') : n && (n.n === 1 || s.k === 'prep') ? (s.k === 'prep' ? 'Prepárate. ' : 'Después: ') + stepName(n) : '';
+  const s = P.steps[P.i], n = P.steps.slice(P.i + 1).find(x => x.k === 'work'), own = s.k === 'rest' && P.items[s.i].name, t = s.k === 'work' ? (s.n === 1 ? stepName(s) : '') : n && (n.n === 1 || s.k === 'prep') ? (s.k === 'prep' ? 'Prepárate. ' : (own ? own + '. ' : '') + 'Después: ') + stepName(n) : '';
   try { speechSynthesis.cancel(); if (t) { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; speechSynthesis.speak(u); } } catch {}
 };
 const audio = () => { try { ac ||= new (window.AudioContext || webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {}); } catch {} };
@@ -202,7 +210,7 @@ const stop = () => {
   const was = !!P.since; pause(); if (cur() === 'entreno') drawPlay();
   ask('¿Terminar el entreno?', 'Puedes guardar lo que has hecho hasta ahora.', [['Guardar y terminar', () => { record({ skipped: P.steps[P.i].dur == null }); finish(); }], ['Seguir entrenando', () => was || cur() !== 'entreno' ? resume() : 0], ['Descartar', () => { P = null; ls.set('asaltos-active', null); go('entrenar'); render(); }]]);
 };
-const stepName = s => s.k === 'prep' ? 'Prepárate' : s.k === 'rest' ? 'Descanso' : P.exs[P.items[s.i].exId].name;
+const stepName = s => s.k === 'prep' ? 'Prepárate' : s.k === 'rest' ? P.items[s.i].name || 'Descanso' : P.exs[P.items[s.i].exId].name;
 const nextWork = () => { const s = P.steps.slice(P.i + 1).find(x => x.k === 'work'); if (!s) return 'Es lo último'; const it = P.items[s.i]; return `Después: ${stepName(s)}${it.sets > 1 ? `, ${s.n} de ${it.sets}` : ''}`; };
 function drawPlay() {
   const box = $('#play'); if (!box || !P) return;
@@ -243,7 +251,7 @@ const A = {
   start(d) { begin(find(d.id)); },
   more(d) {
     const r = find(d.id), own = !!r.kind;
-    dlg.innerHTML = `<h2>${esc(r.name)}</h2><div style="margin:10px 0 18px">${r.items.map(i => i.t === 'rest' ? `<div class="dim">Descanso, ${clock(i.sec)}</div>` : exOf(i.exId) ? `<div>${esc(exOf(i.exId).name)}, ${describe(i)}</div>` : '').join('')}</div>
+    dlg.innerHTML = `<h2>${esc(r.name)}</h2><div style="margin:10px 0 18px">${r.items.map(i => i.t === 'rest' ? `<div class="dim">${esc(i.name || 'Descanso')}, ${clock(i.sec)}</div>` : exOf(i.exId) ? `<div>${esc(exOf(i.exId).name)}, ${describe(i)}</div>` : '').join('')}</div>
     <label class="f">Registrar como ya hecha el<span class="row"><input type="date" id="ldate" value="${localDate(Date.now())}" max="${localDate(Date.now())}"><button class="main" id="lgo">Registrar</button></span></label><div class="row wrap" style="margin-top:18px">${own ? '<button id="ldup">Duplicar</button><button id="ldel">Borrar</button>' : ''}<button id="lx">Cerrar</button></div>`;
     dlg.onclick = null; dlg.showModal();
     $('#lx').onclick = () => dlg.close();
@@ -336,7 +344,7 @@ const num = Number.isFinite, lvOk = (o, n) => o && typeof o === 'object' && Obje
 const validDoc = d => d && /^[\w-]{1,80}$/.test(d.id) && (
   d.kind === 'cfg' ? { 'cfg-weight': 'number', 'cfg-prep': 'number', 'cfg-sound': 'boolean', 'cfg-vib': 'boolean', 'cfg-voice': 'boolean' }[d.id] === typeof d.v :
   d.kind === 'exercise' ? exOk(d) && num(d.met) :
-  d.kind === 'routine' ? typeof d.name === 'string' && Array.isArray(d.items) && d.items.every(i => i.t === 'rest' ? num(i.sec) : i.t === 'ex' && /^[\w-]+$/.test(i.exId) && ['sets', 'reps', 'work', 'rest', 'kg'].every(k => num(i[k]))) :
+  d.kind === 'routine' ? typeof d.name === 'string' && Array.isArray(d.items) && d.items.every(i => i.t === 'rest' ? num(i.sec) && ['undefined', 'string'].includes(typeof i.name) : i.t === 'ex' && /^[\w-]+$/.test(i.exId) && ['sets', 'reps', 'work', 'rest', 'kg'].every(k => num(i[k]))) :
   d.kind === 'session' && typeof d.name === 'string' && num(d.start) && num(d.secs) && num(d.kcal) && Array.isArray(d.items) && d.items.every(i => exOk(i) && num(i.kcal) && num(i.work) && num(i.rest) && Array.isArray(i.sets) && i.sets.every(x => x && (num(x.sec) || num(x.reps)))));
 
 // ---------- Navegación

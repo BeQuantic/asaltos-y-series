@@ -23,6 +23,22 @@ const BUILTIN = [
   NECK('iso-nuca', 'Isométrico de cuello: mano en la nuca', 2.8, { fuerza: 3 }),
   NECK('iso-lado-izq', 'Isométrico de cuello: lado izquierdo', 2.8, { fuerza: 3 }),
   NECK('iso-lado-der', 'Isométrico de cuello: lado derecho', 2.8, { fuerza: 3 }),
+  X('molinos', 'Molinos de brazos', 'calent', 'tiempo', 2.8, { hombros: 3, espalda: 1, pecho: 1 }, { movilidad: 3 }),
+  X('giros-tronco', 'Giros de cadera con brazos arriba', 'calent', 'tiempo', 2.8, { core: 3, lumbar: 1, gluteo: 1, hombros: 1 }, { movilidad: 3 }),
+  X('codos-munecas', 'Codos y muñecas', 'calent', 'tiempo', 2.3, { antebrazo: 3, biceps: 1, triceps: 1 }, { movilidad: 3 }),
+  X('cintura-cadera', 'Círculos de cintura y cadera', 'calent', 'tiempo', 2.8, { gluteo: 2, core: 2, lumbar: 2 }, { movilidad: 3 }),
+  X('rodillas-circ', 'Círculos de rodillas', 'calent', 'tiempo', 2.3, { cuadriceps: 2, isquios: 1, gemelos: 1 }, { movilidad: 3 }),
+  X('tobillos', 'Tobillos y pies', 'calent', 'tiempo', 2.3, { gemelos: 3 }, { movilidad: 3 }),
+  X('trote', 'Trote ligero', 'calent', 'tiempo', 7, { gemelos: 3, cuadriceps: 2, isquios: 2, gluteo: 1 }, { cardio: 3 }),
+  ...[['jab', 'jab'], ['cross', 'cross'], ['swing', 'swing'], ['gancho', 'gancho'], ['uppercut', 'uppercut'], ['reverso', 'reverso'], ['codos', 'codos']].map(([k, n]) =>
+    X('trote-' + k, 'Trote con ' + n, 'calent', 'tiempo', 7, { hombros: 3, gemelos: 2, core: 2, cuadriceps: 1, triceps: 1 }, { cardio: 3, tecnica: 3 })),
+  ...[['frontal', 'patada frontal'], ['lateral', 'patada lateral'], ['cucharita', 'patada cucharita'], ['rodillas', 'rodillas']].map(([k, n]) =>
+    X('trote-' + k, 'Trote con ' + n, 'calent', 'tiempo', 7, { cuadriceps: 3, gluteo: 2, core: 2, gemelos: 2, isquios: 1 }, { cardio: 3, tecnica: 3, movilidad: 1 })),
+  X('esquivas', 'Esquivas', 'mma', 'tiempo', 5.5, { core: 3, cuadriceps: 2, gemelos: 1, cuello: 1 }, { tecnica: 3, cardio: 2, movilidad: 1 }),
+  X('u-cuerda', 'Movimientos en U con cuerda', 'mma', 'tiempo', 6, { cuadriceps: 3, gluteo: 2, core: 3 }, { tecnica: 3, cardio: 2 }),
+  X('combinaciones', 'Combinaciones de puños, patadas y esquivas', 'mma', 'tiempo', 7, { hombros: 3, core: 3, gluteo: 2, cuadriceps: 2, gemelos: 1, triceps: 1 }, { tecnica: 3, cardio: 3, potencia: 1 }),
+  X('paos', 'Patadas con compañero', 'mma', 'tiempo', 7.5, { gluteo: 3, cuadriceps: 2, isquios: 2, core: 3, gemelos: 2 }, { tecnica: 3, cardio: 3, potencia: 3 }),
+  X('sparring-dirigido', 'Sparring dirigido', 'mma', 'tiempo', 7, { hombros: 2, core: 3, gemelos: 2, cuadriceps: 2, triceps: 1 }, { tecnica: 3, cardio: 3 }),
   X('saco', 'Saco', 'mma', 'tiempo', 5.5, { hombros: 3, core: 2, triceps: 2, espalda: 2, pecho: 1, gemelos: 1, gluteo: 1 }, { cardio: 3, potencia: 2, tecnica: 2 }),
   X('saco-patadas', 'Saco con patadas', 'mma', 'tiempo', 7, { gluteo: 3, cuadriceps: 2, isquios: 2, core: 3, gemelos: 2, hombros: 1 }, { cardio: 3, potencia: 3, tecnica: 2, movilidad: 1 }),
   X('sombra', 'Sombra', 'mma', 'tiempo', 5.5, { hombros: 3, core: 2, gemelos: 2, cuadriceps: 1, espalda: 1 }, { tecnica: 3, cardio: 2, movilidad: 1 }),
@@ -47,6 +63,16 @@ const BUILTIN = [
   X('hip-thrust', 'Hip thrust', 'fuerza', 'series', 4.5, { gluteo: 3, isquios: 2, cuadriceps: 1 }, { fuerza: 3, potencia: 1 }),
   X('zancadas', 'Zancadas', 'fuerza', 'series', 5, { cuadriceps: 3, gluteo: 3, isquios: 1, core: 1 }, { fuerza: 3 }),
   X('flexiones', 'Flexiones', 'fuerza', 'series', 5, { pecho: 3, triceps: 2, hombros: 1, core: 1 }, { fuerza: 3 }),
+  X('remo-goma', 'Remo con goma', 'fuerza', 'series', 3.5, { espalda: 3, biceps: 2, antebrazo: 1 }, { fuerza: 3 }),
+  X('press-goma', 'Press de pecho con goma', 'fuerza', 'series', 3.5, { pecho: 3, triceps: 2, hombros: 1 }, { fuerza: 3 }),
+  X('face-pull-goma', 'Tirón a la cara con goma', 'fuerza', 'series', 3.5, { hombros: 2, espalda: 2, cuello: 1 }, { fuerza: 3 }),
+  X('giro-goma', 'Giro de tronco con goma', 'fuerza', 'series', 3.5, { core: 3, hombros: 1, gluteo: 1 }, { fuerza: 2, potencia: 2 }),
+  X('golpe-goma', 'Golpes rectos con goma', 'fuerza', 'series', 4, { hombros: 3, triceps: 2, pecho: 2, core: 2 }, { potencia: 3, fuerza: 1, tecnica: 1 }),
+  X('sentadilla-goma', 'Sentadilla con goma', 'fuerza', 'series', 5, { cuadriceps: 3, gluteo: 3, core: 1 }, { fuerza: 3 }),
+  X('sentadilla-salto', 'Sentadilla con salto', 'fuerza', 'series', 7, { cuadriceps: 3, gluteo: 3, gemelos: 2 }, { potencia: 3, cardio: 2, fuerza: 1 }),
+  X('zancadas-manc', 'Zancadas con mancuernas', 'fuerza', 'series', 5, { cuadriceps: 3, gluteo: 3, isquios: 1, core: 1, antebrazo: 1 }, { fuerza: 3 }),
+  X('press-manc', 'Press de hombro con mancuernas', 'fuerza', 'series', 3.5, { hombros: 3, triceps: 2, core: 1 }, { fuerza: 3 }),
+  X('puente-gluteo', 'Puente de glúteo', 'fuerza', 'series', 3.5, { gluteo: 3, isquios: 2, lumbar: 1 }, { fuerza: 3 }),
   X('fondos', 'Fondos', 'fuerza', 'series', 5, { triceps: 3, pecho: 2, hombros: 1 }, { fuerza: 3 }),
   X('curl', 'Curl de bíceps', 'fuerza', 'series', 3.5, { biceps: 3, antebrazo: 1 }, { fuerza: 3 }),
   X('gemelo', 'Elevación de gemelos', 'fuerza', 'series', 3.5, { gemelos: 3 }, { fuerza: 3 }),
@@ -60,9 +86,17 @@ const BUILTIN = [
 ];
 const T = (exId, sets, work, rest, level = 'normal') => ({ t: 'ex', exId, sets, work, rest, level, reps: 8, kg: 0 });
 const S = (exId, sets, reps, rest, kg = 0, level = 'normal') => ({ t: 'ex', exId, sets, reps, rest, kg, level, work: 60 });
-const R = sec => ({ t: 'rest', sec });
+const R = (sec, name) => name ? { t: 'rest', sec, name } : { t: 'rest', sec };
+const NECK_WARM = [...['si', 'no', 'oreja', 'medios', 'circulos', 'barbilla'].map(k => T('cuello-' + k, 1, 30, 0)), ...['giro-izq', 'giro-der', 'frente', 'nuca', 'lado-izq', 'lado-der'].flatMap(k => [R(5), T('iso-' + k, 2, 8, 5, 'suave')])];
+const WARM = [...NECK_WARM, R(10), ...['molinos', 'giros-tronco', 'codos-munecas', 'cintura-cadera', 'rodillas-circ', 'tobillos'].map(k => T(k, 1, 60, 0)),
+  R(15), T('trote', 1, 120, 0), ...['jab', 'cross', 'swing', 'gancho', 'uppercut', 'reverso', 'codos', 'frontal', 'lateral', 'cucharita', 'rodillas'].map(k => T('trote-' + k, 1, 90, 0))];
+const PUSH = S('flexiones', 3, 15, 60);
 const TEMPLATES = [
-  { id: 'tpl-cuello', name: 'Calentamiento de cuello', items: [...['si', 'no', 'oreja', 'medios', 'circulos', 'barbilla'].map(k => T('cuello-' + k, 1, 30, 0)), ...['giro-izq', 'giro-der', 'frente', 'nuca', 'lado-izq', 'lado-der'].flatMap(k => [R(5), T('iso-' + k, 2, 8, 5, 'suave')])] },
+  { id: 'tpl-mma-solo', name: 'Día de MMA, solo', items: [...WARM, R(300, 'Ponerse las vendas'), T('sombra', 3, 180, 60), R(60), T('esquivas', 2, 120, 45), R(60), T('u-cuerda', 2, 120, 45), R(60), T('combinaciones', 3, 180, 60), R(60), T('saco', 4, 180, 60), R(120), PUSH] },
+  { id: 'tpl-mma-pareja', name: 'Día de MMA, en pareja', items: [...WARM, R(300, 'Ponerse las vendas'), T('sombra', 2, 180, 60), R(60), T('esquivas', 2, 120, 45), R(60), T('manoplas', 3, 180, 60), R(60), T('paos', 3, 180, 60), R(90), T('sparring-dirigido', 3, 180, 60), R(120), PUSH] },
+  { id: 'tpl-fuerza-casa', name: 'Día de fuerza en casa', items: [...WARM, R(120, 'Preparar el material'), S('sentadilla-goma', 3, 15, 60), R(60), S('remo-goma', 4, 15, 60), R(60), S('zancadas-manc', 3, 12, 60, 4.5), R(60), S('press-manc', 3, 12, 60, 4.5), R(60), S('giro-goma', 3, 12, 45), R(60), S('puente-gluteo', 3, 15, 45), R(90), PUSH, R(60), T('plancha', 3, 45, 45)] },
+  { id: 'tpl-calentar', name: 'Calentamiento completo', items: WARM },
+  { id: 'tpl-cuello', name: 'Calentamiento de cuello', items: NECK_WARM },
   { id: 'tpl-striking', name: 'Golpeo por asaltos', items: [T('comba', 2, 180, 60), R(60), T('sombra', 2, 180, 60), R(60), T('saco', 5, 300, 60), R(90), T('plancha', 3, 45, 30)] },
   { id: 'tpl-fuerza', name: 'Fuerza de cuerpo completo', items: [T('movilidad', 1, 300, 0), S('sentadilla', 4, 6, 120), R(120), S('press-banca', 4, 6, 120), R(120), S('dominadas', 4, 6, 120), R(90), S('elev-piernas', 3, 12, 60)] },
   { id: 'tpl-mixta', name: 'Lucha y potencia', items: [T('comba', 1, 300, 0), R(60), S('cargada', 4, 4, 120), R(120), T('derribos', 4, 180, 60), R(90), T('grappling', 3, 300, 60), R(60), S('cuello-ej', 3, 15, 45)] }
