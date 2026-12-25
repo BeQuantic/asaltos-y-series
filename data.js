@@ -8,7 +8,21 @@ const MUSCLES = {
 const CAPS = { cardio: 'Cardio', fuerza: 'Fuerza', potencia: 'Potencia', tecnica: 'Técnica', movilidad: 'Movilidad' };
 const LEVELS = { suave: ['Suave', 0.8], normal: ['Normal', 1], intenso: ['Intenso', 1.2] };
 const X = (id, name, type, mode, met, muscles, caps) => ({ id, name, type, mode, met, muscles, caps });
+const TYPES = { calent: 'Calentamiento', mma: 'MMA', fuerza: 'Fuerza' };
+const NECK = (id, name, met, caps) => X(id, name, 'calent', 'tiempo', met, { cuello: 3 }, caps);
 const BUILTIN = [
+  NECK('cuello-si', 'Cuello: sí con la cabeza', 2.3, { movilidad: 3 }),
+  NECK('cuello-no', 'Cuello: no con la cabeza', 2.3, { movilidad: 3 }),
+  NECK('cuello-oreja', 'Cuello: oreja al hombro', 2.3, { movilidad: 3 }),
+  NECK('cuello-medios', 'Cuello: medios círculos', 2.3, { movilidad: 3 }),
+  NECK('cuello-circulos', 'Cuello: círculos completos', 2.3, { movilidad: 3 }),
+  NECK('cuello-barbilla', 'Cuello: barbilla adelante y atrás', 2.3, { movilidad: 3 }),
+  NECK('iso-giro-izq', 'Isométrico de cuello: giro a la izquierda', 2.8, { fuerza: 3 }),
+  NECK('iso-giro-der', 'Isométrico de cuello: giro a la derecha', 2.8, { fuerza: 3 }),
+  NECK('iso-frente', 'Isométrico de cuello: mano en la frente', 2.8, { fuerza: 3 }),
+  NECK('iso-nuca', 'Isométrico de cuello: mano en la nuca', 2.8, { fuerza: 3 }),
+  NECK('iso-lado-izq', 'Isométrico de cuello: lado izquierdo', 2.8, { fuerza: 3 }),
+  NECK('iso-lado-der', 'Isométrico de cuello: lado derecho', 2.8, { fuerza: 3 }),
   X('saco', 'Saco', 'mma', 'tiempo', 5.5, { hombros: 3, core: 2, triceps: 2, espalda: 2, pecho: 1, gemelos: 1, gluteo: 1 }, { cardio: 3, potencia: 2, tecnica: 2 }),
   X('saco-patadas', 'Saco con patadas', 'mma', 'tiempo', 7, { gluteo: 3, cuadriceps: 2, isquios: 2, core: 3, gemelos: 2, hombros: 1 }, { cardio: 3, potencia: 3, tecnica: 2, movilidad: 1 }),
   X('sombra', 'Sombra', 'mma', 'tiempo', 5.5, { hombros: 3, core: 2, gemelos: 2, cuadriceps: 1, espalda: 1 }, { tecnica: 3, cardio: 2, movilidad: 1 }),
@@ -23,7 +37,7 @@ const BUILTIN = [
   X('ground-pound', 'Golpeo en el suelo', 'mma', 'tiempo', 7, { core: 3, hombros: 3, triceps: 2, pecho: 1, gluteo: 1 }, { potencia: 3, cardio: 2, tecnica: 1 }),
   X('comba', 'Comba', 'mma', 'tiempo', 11, { gemelos: 3, cuadriceps: 1, hombros: 1, antebrazo: 1, core: 1 }, { cardio: 3, tecnica: 1 }),
   X('carrera', 'Carrera continua', 'mma', 'tiempo', 9.8, { cuadriceps: 2, isquios: 2, gemelos: 3, gluteo: 2 }, { cardio: 3 }),
-  X('movilidad', 'Movilidad y estiramientos', 'mma', 'tiempo', 2.3, { isquios: 2, gluteo: 2, espalda: 1, hombros: 1, lumbar: 1 }, { movilidad: 3 }),
+  X('movilidad', 'Movilidad y estiramientos', 'calent', 'tiempo', 2.3, { isquios: 2, gluteo: 2, espalda: 1, hombros: 1, lumbar: 1 }, { movilidad: 3 }),
   X('sentadilla', 'Sentadilla', 'fuerza', 'series', 5, { cuadriceps: 3, gluteo: 3, lumbar: 1, isquios: 1, core: 1 }, { fuerza: 3, potencia: 1 }),
   X('peso-muerto', 'Peso muerto', 'fuerza', 'series', 6, { gluteo: 3, isquios: 3, lumbar: 3, espalda: 2, antebrazo: 2, cuello: 1 }, { fuerza: 3, potencia: 1 }),
   X('press-banca', 'Press de banca', 'fuerza', 'series', 5, { pecho: 3, triceps: 2, hombros: 2 }, { fuerza: 3 }),
@@ -48,6 +62,7 @@ const T = (exId, sets, work, rest, level = 'normal') => ({ t: 'ex', exId, sets, 
 const S = (exId, sets, reps, rest, kg = 0, level = 'normal') => ({ t: 'ex', exId, sets, reps, rest, kg, level, work: 60 });
 const R = sec => ({ t: 'rest', sec });
 const TEMPLATES = [
+  { id: 'tpl-cuello', name: 'Calentamiento de cuello', items: [...['si', 'no', 'oreja', 'medios', 'circulos', 'barbilla'].map(k => T('cuello-' + k, 1, 30, 0)), ...['giro-izq', 'giro-der', 'frente', 'nuca', 'lado-izq', 'lado-der'].flatMap(k => [R(5), T('iso-' + k, 2, 8, 5, 'suave')])] },
   { id: 'tpl-striking', name: 'Golpeo por asaltos', items: [T('comba', 2, 180, 60), R(60), T('sombra', 2, 180, 60), R(60), T('saco', 5, 300, 60), R(90), T('plancha', 3, 45, 30)] },
   { id: 'tpl-fuerza', name: 'Fuerza de cuerpo completo', items: [T('movilidad', 1, 300, 0), S('sentadilla', 4, 6, 120), R(120), S('press-banca', 4, 6, 120), R(120), S('dominadas', 4, 6, 120), R(90), S('elev-piernas', 3, 12, 60)] },
   { id: 'tpl-mixta', name: 'Lucha y potencia', items: [T('comba', 1, 300, 0), R(60), S('cargada', 4, 4, 120), R(120), T('derribos', 4, 180, 60), R(90), T('grappling', 3, 300, 60), R(60), S('cuello-ej', 3, 15, 45)] }
